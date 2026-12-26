@@ -9,5 +9,82 @@
     android:fitsSystemWindows="true"
     tools:context=".CustomerHomeActivity">
 
+    <LinearLayout
+        android:id="@+id/LLout_title_bar_customer_home_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:backgroundTint="#FF9800"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
+        <LinearLayout
+            android:id="@+id/LLout_customer_home_page"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#AA066F6F"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/customer_home_avater"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_marginLeft="5dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginRight="5dp"
+                android:layout_marginBottom="5dp"
+                app:srcCompat="@drawable/customer_face" />
+
+            <TextView
+                android:id="@+id/customer_home_page_who_intro_tv"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginLeft="15dp"
+                android:layout_weight="1"
+                android:text="Hi！現在登入的是顧客！"
+                android:textColor="@color/white" />
+
+            <Button
+                android:id="@+id/log_out_menupage_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="#FF9800"
+                android:gravity="center"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="8dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="4dp"
+                android:text="登出"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_Menu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/cart_btn"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_marginRight="5dp"
+        android:layout_marginBottom="5dp"
+        android:background="@drawable/btn_shape_simple"
+        android:backgroundTint="#1E88E5"
+        android:contentDescription="購物車"
+        android:elevation="8dp"
+        android:scaleType="centerInside"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:srcCompat="@drawable/outline_shopping_cart_24" />
 </androidx.constraintlayout.widget.ConstraintLayout>

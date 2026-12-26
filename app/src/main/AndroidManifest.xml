@@ -29,6 +29,10 @@
         <activity
             android:name=".CustomerHomeActivity"
             android:exported="false" />
+        <activity android:name=".CustomerBillingActivity"
+            android:exported="false"/>
+        <activity android:name=".ThanksBillingActivity"
+            android:exported="false"/>
     </application>
 
 </manifest>

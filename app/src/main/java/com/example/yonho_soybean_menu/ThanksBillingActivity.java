@@ -34,7 +34,7 @@ public class ThanksBillingActivity extends AppCompatActivity {
         int totalPrice = getIntent().getIntExtra(EXTRA_TOTAL_PRICE, 0);
 
         if (orderId > 0) {
-            tvOrderInfo.setText("訂單編號：#" + orderId + " 總金額：" + totalPrice + " 元");
+            tvOrderInfo.setText("訂單編號：#" + orderId + "\n總金額：" + totalPrice + " 元");
         } else {
             tvOrderInfo.setText("總金額：" + totalPrice + " 元");
         }

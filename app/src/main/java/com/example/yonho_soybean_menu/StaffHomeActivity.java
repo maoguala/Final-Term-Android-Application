@@ -95,6 +95,7 @@ public class StaffHomeActivity extends AppCompatActivity {
     private void showOrderDetailDialog(DataBaseHelper.OrderRecord order) {
         List<DataBaseHelper.OrderItemRecord> items = dbHelper.getOrderItems(order.id);
         StringBuilder sb = new StringBuilder();
+        sb.append("訂單編號：#").append(order.id).append("\n");
         sb.append("訂餐者：").append(order.customerName).append("\n");
         sb.append("時間：").append(order.createdAt).append("\n");
         sb.append("訂單：\n");
@@ -109,6 +110,7 @@ public class StaffHomeActivity extends AppCompatActivity {
         sb.append("總金額： ").append(order.totalPrice).append("元");
 
         new AlertDialog.Builder(this)
+                .setTitle("訂單明細 (#" + order.id + ")")
                 .setTitle("訂單明細")
                 .setMessage(sb.toString())
                 .setPositiveButton("關閉", null)
@@ -146,7 +148,7 @@ public class StaffHomeActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
             DataBaseHelper.OrderRecord order = data.get(position);
-            String line = order.createdAt + "  " + order.customerName + "  " + order.totalPrice + "元";
+            String line = "#" + order.id + "  " + order.createdAt + "  " + order.customerName + "  " + order.totalPrice + "元";
             holder.tvLine.setText(line);
             holder.itemView.setOnClickListener(v -> listener.onOrderClick(order));
         }

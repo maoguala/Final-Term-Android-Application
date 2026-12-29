@@ -21,8 +21,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.ChipGroup;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class StaffHomeActivity extends AppCompatActivity {
 
@@ -82,23 +87,58 @@ public class StaffHomeActivity extends AppCompatActivity {
     }
 
     private void loadOrders() {
-        List<DataBaseHelper.OrderRecord> orders = dbHelper.getOrdersWithinDays(currentDays);
+        List<DataBaseHelper.OrderRecord> rawOrders = dbHelper.getOrdersWithinDays(currentDays);
+        List<DataBaseHelper.OrderRecord> orders = filterValidOrders(rawOrders, currentDays);
+
         int sum = 0;
         for (DataBaseHelper.OrderRecord order : orders) {
             sum += order.totalPrice;
         }
+
         String rangeLabel = currentDays == 3 ? "三天內" : (currentDays == 7 ? "一週內" : "一個月內");
         tvTotalAmount.setText(rangeLabel + "總金額：" + sum + "元（共 " + orders.size() + " 筆）");
         orderAdapter.updateData(orders);
+    }
+
+    private List<DataBaseHelper.OrderRecord> filterValidOrders(List<DataBaseHelper.OrderRecord> rawOrders, int days) {
+        List<DataBaseHelper.OrderRecord> result = new ArrayList<>();
+        Calendar nowCal = Calendar.getInstance();
+        Date nowDate = nowCal.getTime();
+
+        Calendar startCal = Calendar.getInstance();
+        startCal.add(Calendar.DAY_OF_YEAR, -days);
+        Date startDate = startCal.getTime();
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd/HH:mm:ss", Locale.TAIWAN);
+        sdf.setLenient(false);
+
+        for (DataBaseHelper.OrderRecord order : rawOrders) {
+            Date orderDate = parseOrderDate(sdf, order.createdAt);
+            if (orderDate != null && !orderDate.after(nowDate) && !orderDate.before(startDate)) {
+                result.add(order);
+            }
+        }
+        return result;
+    }
+
+    private Date parseOrderDate(SimpleDateFormat sdf, String createdAt) {
+        if (createdAt == null) {
+            return null;
+        }
+        try {
+            return sdf.parse(createdAt.trim());
+        } catch (ParseException e) {
+            return null;
+        }
     }
 
     private void showOrderDetailDialog(DataBaseHelper.OrderRecord order) {
         List<DataBaseHelper.OrderItemRecord> items = dbHelper.getOrderItems(order.id);
         StringBuilder sb = new StringBuilder();
         sb.append("訂單編號：#").append(order.id).append("\n");
-        sb.append("訂餐者：").append(order.customerName).append("\n");
+        sb.append("客戶：").append(order.customerName).append("\n");
         sb.append("時間：").append(order.createdAt).append("\n");
-        sb.append("訂單：\n");
+        sb.append("明細：\n");
         for (DataBaseHelper.OrderItemRecord item : items) {
             sb.append(item.name)
                     .append(" x")
@@ -107,13 +147,12 @@ public class StaffHomeActivity extends AppCompatActivity {
                     .append(item.subtotal)
                     .append("元\n");
         }
-        sb.append("總金額： ").append(order.totalPrice).append("元");
+        sb.append("總金額：").append(order.totalPrice).append("元");
 
         new AlertDialog.Builder(this)
                 .setTitle("訂單明細 (#" + order.id + ")")
-                .setTitle("訂單明細")
                 .setMessage(sb.toString())
-                .setPositiveButton("關閉", null)
+                .setPositiveButton("確定", null)
                 .show();
     }
 

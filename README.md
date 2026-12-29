@@ -1,55 +1,52 @@
 # Yonho Soybean Menu
 
-A dual-role Android breakfast ordering application built with Java and local SQLite, supporting **customer self-service ordering & checkout** and **staff dashboard revenue tracking & order inspection**.
+**Version:** `v3.0.1`  
+**Platform:** Android (`com.example.yonho_soybean_menu`)  
+**Stack:** Java, XML, Android SDK, SQLite
 
 ---
 
-## Features
+## Overview
 
-### 1. Authentication & Role Routing (`MainActivity`)
-* Routes users to the corresponding dashboard based on login credentials (`EXTRA_USERNAME`, `EXTRA_ROLE`):
-  * **Customer (`customer`)**: Navigates to `CustomerHomeActivity` for menu browsing and ordering.
-  * **Staff (`staff`)**: Navigates to `StaffHomeActivity` for order history and revenue overview.
-
-### 2. Customer Menu & Cart Management (`CustomerHomeActivity`)
-* **Categorized Grid Menu**: Uses `RecyclerView` with a 3-column `GridLayoutManager` (category headers span all 3 columns) across five categories: Hot Drinks, Iced Drinks, Steamed Buns, Egg Pancakes, and Snacks.
-* **Real-Time Quantity & Cart Feedback**:
-  * Supports per-item `+1` / `-1` quantity adjustments.
-  * Dynamic cart button tint: blue (`#1E88E5`) when empty, switching to green (`#2E7D32`) once items are added.
-* **Automatic Post-Checkout Reset**: Clears all item quantities and resets the cart button back to blue via `EXTRA_RESET_CART` when returning from the confirmation screen.
-
-### 3. Checkout & Confirmation (`CustomerBillingActivity` & `ThanksBillingActivity`)
-* Aggregates selected items, unit prices, quantities, and total amount.
-* Supports returning to the menu (preserving current cart state) or confirming submission (persisting `orders` and `order_items` inside an atomic SQLite transaction).
-* Displays the generated order ID and total price upon completion, with a one-tap return to the customer home screen.
-
-### 4. Staff Dashboard (`StaffHomeActivity`)
-* **Time-Range Filtering**: Single-selection `ChipGroup` to filter orders within **3 Days**, **7 Days**, or **30 Days**.
-* **Revenue Aggregation**: Automatically sums and displays total revenue and order count for the selected period.
-* **Reverse-Chronological List**: Displays orders from newest to oldest in the format `YYYY/MM/DD/HH:mm:ss  username  total元`.
-* **Order Detail Modal**: Tapping any order row opens an `AlertDialog` showing the customer username, timestamp, itemized breakdown (name, quantity, subtotal), and total amount.
+Yonho Soybean Menu is an offline-first Android ordering and sales-reporting application built for a traditional breakfast shop. It separates customer ordering and staff reporting into dedicated flows so customers can browse items, customize specs, and submit orders while staff can review order histories and revenue totals across rolling time windows.
 
 ---
 
-## Database Schema (SQLite `DB_VERSION = 3`)
+## Core Features
 
-### `orders`
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` | Unique order ID |
-| `customer_name` | `TEXT NOT NULL` | Customer account username (defaults to `'customer'`) |
-| `total_price` | `INTEGER NOT NULL` | Total order amount |
-| `created_at` | `TEXT NOT NULL` | Order timestamp (`yyyy/MM/dd/HH:mm:ss`) |
+### 1. Role Entry (`MainActivity`)
+- Provides navigation between the customer ordering flow and the staff management flow.
 
-### `order_items`
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` | Line-item ID |
-| `order_id` | `INTEGER NOT NULL` | Foreign key referencing `orders.id` |
-| `item_name` | `TEXT NOT NULL` | Menu item name |
-| `unit_price` | `INTEGER NOT NULL` | Price per unit |
-| `quantity` | `INTEGER NOT NULL` | Ordered quantity |
-| `subtotal` | `INTEGER NOT NULL` | Line subtotal (`unit_price * quantity`) |
+### 2. Customer Ordering & Checkout (`CustomerHomeActivity`, `CustomerBillingActivity`, `ThanksBillingActivity`)
+- Renders menu items with `RecyclerView` and `MenuAdapter`.
+- Supports per-item quantity adjustments and specification selection (`MenuSpecRow`).
+- Calculates totals, persists orders and line items to SQLite, and navigates to the confirmation screen.
+
+### 3. Staff Revenue & Order Lookup (`StaffHomeActivity`)
+- **Rolling Range Filters:** Switches between 3-day, 7-day, and 30-day windows via chips.
+- **Totals & Counts:** Aggregates revenue and order counts for valid orders in the active window.
+- **Order Detail Dialog:** Opens an `AlertDialog` showing order ID (`#ID`), customer name, timestamp, itemized quantities/subtotals, and total amount.
+
+### 4. Local Database (`DataBaseHelper`)
+- Extends `SQLiteOpenHelper` to manage order headers, line items, and date-range queries.
+
+---
+
+## Changelog
+
+### `v3.0.1` (Latest)
+- **Strict Date Filtering (`StaffHomeActivity`):** Added `filterValidOrders()` to enforce both lower and upper date bounds (`startDate <= orderDate <= nowDate`), preventing future-dated records from skewing rolling totals after clock changes while preserving valid cross-month orders.
+- **Safer Timestamp Parsing:** Updated `parseOrderDate()` to use `SimpleDateFormat` (`yyyy/MM/dd/HH:mm:ss`) with `setLenient(false)` and null/malformed input guards.
+- **UI & Dialog Fixes:** Restored Traditional Chinese range labels, summary copy, currency suffixes, and order detail fields, and removed a duplicate `AlertDialog.setTitle()` override so order IDs stay visible.
+
+### `v3.0.0`
+- Normalized the date-range cutoff time to `00:00:00` to reduce boundary mismatches.
+
+### `v2.0`
+- Added order IDs to the staff order list and finalized the initial layout.
+
+### `v1.0`
+- Initialized the project structure and end-to-end SQLite ordering flow.
 
 ---
 
@@ -58,20 +55,15 @@ A dual-role Android breakfast ordering application built with Java and local SQL
 ```text
 app/src/main/
 ├── java/com/example/yonho_soybean_menu/
-│   ├── MainActivity.java              # Login & role-based navigation
-│   ├── CustomerHomeActivity.java      # Customer menu grid & cart state
-│   ├── MenuAdapter.java               # RecyclerView adapter for menu items/headers
-│   ├── MenuSpecRow.java               # Data model for categories and dishes
-│   ├── CustomerBillingActivity.java   # Order summary & database insertion
-│   ├── ThanksBillingActivity.java     # Post-checkout confirmation screen
-│   ├── StaffHomeActivity.java         # Staff filtering, revenue sum & detail dialog
-│   └── DataBaseHelper.java            # SQLite schema, transactions & queries
-└── res/layout/
-    ├── activity_main.xml
-    ├── activity_customer_home.xml
-    ├── item_menu_header.xml
-    ├── item_menu_dish.xml
-    ├── customer_billing_page.xml
-    ├── thanks_billing_page.xml
-    └── activity_staff_home.xml
-```
+│   ├── MainActivity.java
+│   ├── CustomerHomeActivity.java
+│   ├── CustomerBillingActivity.java
+│   ├── ThanksBillingActivity.java
+│   ├── StaffHomeActivity.java
+│   ├── DataBaseHelper.java
+│   ├── MenuAdapter.java
+│   └── MenuSpecRow.java
+└── res/
+    ├── layout/
+    ├── drawable/
+    └── values/

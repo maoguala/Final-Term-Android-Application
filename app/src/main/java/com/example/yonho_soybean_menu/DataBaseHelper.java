@@ -183,38 +183,6 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    public List<OrderRecord> getOrdersWithinDays(int days) {
-        List<OrderRecord> result = new java.util.ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        long cutoffMillis = System.currentTimeMillis() - (days * 24L * 60L * 60L * 1000L);
-        String cutoffStr = new SimpleDateFormat("yyyy/MM/dd/HH:mm:ss", Locale.getDefault())
-                .format(new Date(cutoffMillis));
-
-        String selection = ORDER_TIME + " >= ?";
-        String[] selectionArgs = {cutoffStr};
-
-        try (Cursor c = db.query(
-                TABLE_ORDERS,
-                new String[]{ORDER_ID, ORDER_CUSTOMER_NAME, ORDER_TOTAL, ORDER_TIME},
-                selection,
-                selectionArgs,
-                null,
-                null,
-                ORDER_TIME + " DESC, " + ORDER_ID + " DESC"
-        )) {
-            while (c.moveToNext()) {
-                result.add(new OrderRecord(
-                        c.getLong(c.getColumnIndexOrThrow(ORDER_ID)),
-                        c.getString(c.getColumnIndexOrThrow(ORDER_CUSTOMER_NAME)),
-                        c.getInt(c.getColumnIndexOrThrow(ORDER_TOTAL)),
-                        c.getString(c.getColumnIndexOrThrow(ORDER_TIME))
-                ));
-            }
-        }
-        return result;
-    }
-
     public List<OrderItemRecord> getOrderItems(long orderId) {
         List<OrderItemRecord> result = new java.util.ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
@@ -234,6 +202,44 @@ public class DataBaseHelper extends SQLiteOpenHelper {
                         c.getInt(c.getColumnIndexOrThrow(ITEM_PRICE)),
                         c.getInt(c.getColumnIndexOrThrow(ITEM_QTY)),
                         c.getInt(c.getColumnIndexOrThrow(ITEM_SUBTOTAL))
+                ));
+            }
+        }
+        return result;
+    }
+
+    public List<OrderRecord> getOrdersWithinDays(int days) {
+        List<OrderRecord> result = new java.util.ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.add(java.util.Calendar.DAY_OF_YEAR, -days);
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        cal.set(java.util.Calendar.MINUTE, 0);
+        cal.set(java.util.Calendar.SECOND, 0);
+        cal.set(java.util.Calendar.MILLISECOND, 0);
+
+        String cutoffStr = new SimpleDateFormat("yyyy/MM/dd/HH:mm:ss", Locale.getDefault())
+                .format(cal.getTime());
+
+        String selection = ORDER_TIME + " >= ?";
+        String[] selectionArgs = {cutoffStr};
+
+        try (Cursor c = db.query(
+                TABLE_ORDERS,
+                new String[]{ORDER_ID, ORDER_CUSTOMER_NAME, ORDER_TOTAL, ORDER_TIME},
+                selection,
+                selectionArgs,
+                null,
+                null,
+                ORDER_TIME + " DESC, " + ORDER_ID + " DESC"
+        )) {
+            while (c.moveToNext()) {
+                result.add(new OrderRecord(
+                        c.getLong(c.getColumnIndexOrThrow(ORDER_ID)),
+                        c.getString(c.getColumnIndexOrThrow(ORDER_CUSTOMER_NAME)),
+                        c.getInt(c.getColumnIndexOrThrow(ORDER_TOTAL)),
+                        c.getString(c.getColumnIndexOrThrow(ORDER_TIME))
                 ));
             }
         }

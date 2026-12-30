@@ -29,6 +29,7 @@ public class MainActivity extends AppCompatActivity implements OnClickListener {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+
         });
 
         et_usr_name_input = findViewById(R.id.et_usr_name_login);

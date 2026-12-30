@@ -26,8 +26,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class StaffHomeActivity extends AppCompatActivity {
 
@@ -36,6 +38,8 @@ public class StaffHomeActivity extends AppCompatActivity {
     private RecyclerView rvOrders;
     private OrderAdapter orderAdapter;
     private int currentDays = 3;
+    private int currentTotalAmount = 0;
+    private List<DataBaseHelper.OrderRecord> currentFilteredOrders = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,10 +53,12 @@ public class StaffHomeActivity extends AppCompatActivity {
         });
 
         dbHelper = new DataBaseHelper(this);
+        dbHelper.renameOrderItem("原味", "原味蛋餅", 30);
         tvTotalAmount = findViewById(R.id.tv_staff_total_amount);
         rvOrders = findViewById(R.id.rv_staff_orders);
         ChipGroup chipGroup = findViewById(R.id.chip_group_range);
         Button btnLogout = findViewById(R.id.btn_staff_logout);
+        Button btnCorrespondingDay = findViewById(R.id.btn_corresponding_day);
 
         rvOrders.setLayoutManager(new LinearLayoutManager(this));
         rvOrders.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
@@ -77,6 +83,8 @@ public class StaffHomeActivity extends AppCompatActivity {
             finish();
         });
 
+        btnCorrespondingDay.setOnClickListener(v -> showItemSummaryDialog());
+
         loadOrders();
     }
 
@@ -89,15 +97,57 @@ public class StaffHomeActivity extends AppCompatActivity {
     private void loadOrders() {
         List<DataBaseHelper.OrderRecord> rawOrders = dbHelper.getOrdersWithinDays(currentDays);
         List<DataBaseHelper.OrderRecord> orders = filterValidOrders(rawOrders, currentDays);
+        currentFilteredOrders = new ArrayList<>(orders);
 
         int sum = 0;
         for (DataBaseHelper.OrderRecord order : orders) {
             sum += order.totalPrice;
         }
+        currentTotalAmount = sum;
 
         String rangeLabel = currentDays == 3 ? "三天內" : (currentDays == 7 ? "一週內" : "一個月內");
         tvTotalAmount.setText(rangeLabel + "總金額：" + sum + "元（共 " + orders.size() + " 筆）");
         orderAdapter.updateData(orders);
+    }
+
+    private void showItemSummaryDialog() {
+        Map<String, Integer> summaryMap = new LinkedHashMap<>();
+
+        for (DataBaseHelper.OrderRecord order : currentFilteredOrders) {
+            List<DataBaseHelper.OrderItemRecord> items = dbHelper.getOrderItems(order.id);
+            if (items == null) {
+                continue;
+            }
+            for (DataBaseHelper.OrderItemRecord item : items) {
+                if (item.name == null || item.quantity <= 0) {
+                    continue;
+                }
+                int prev = summaryMap.getOrDefault(item.name, 0);
+                summaryMap.put(item.name, prev + item.quantity);
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : summaryMap.entrySet()) {
+            if (entry.getValue() > 0) {
+                sb.append(entry.getKey()).append(" x").append(entry.getValue()).append("\n");
+            }
+        }
+
+        String rangeLabel = currentDays == 3 ? "三天內" : (currentDays == 7 ? "一週內" : "一個月內");
+        String message;
+        if(sb.length() == 0){
+            message = rangeLabel +"尚無購買紀錄\n" + rangeLabel + "總金額：0元";
+        }else{
+            sb.append("\n").append(rangeLabel).append("總金額：").append(currentTotalAmount).append("元");
+            message = sb.toString();
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(rangeLabel + "各項購買紀錄")
+                .setMessage(message)
+                .setPositiveButton("確定", null)
+                .show();
     }
 
     private List<DataBaseHelper.OrderRecord> filterValidOrders(List<DataBaseHelper.OrderRecord> rawOrders, int days) {

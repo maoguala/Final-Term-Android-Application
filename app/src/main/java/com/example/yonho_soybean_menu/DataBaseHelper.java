@@ -18,20 +18,17 @@ public class DataBaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "yonho_soybean_user.db";
     private static final int DB_VERSION = 3;
 
-    // 帳號表
     public static final String TABLE_NAME_01 = "usr_info";
     public static final String USER_ID = "id";
     public static final String USER_NAME = "usr_name";
     public static final String USER_PASSWORD = "usr_passwd";
     public static final String USER_ROLE = "usr_role";
 
-    // 訂單主表
     public static final String TABLE_ORDERS = "orders";
     public static final String ORDER_ID = "id";
     public static final String ORDER_TOTAL = "total_price";
     public static final String ORDER_TIME = "created_at";
 
-    // 訂單明細表
     public static final String ORDER_CUSTOMER_NAME = "customer_name";
     public static final String TABLE_ORDER_ITEMS = "order_items";
     public static final String ITEM_ID = "id";
@@ -95,6 +92,7 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_ORDERS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME_01);
         onCreate(db);
+
     }
 
     public String input_authenticate(String usr_name, String usr_passwd) {
@@ -111,7 +109,6 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    // 寫入整筆訂單與明細
 
     public static class OrderRecord {
         public final long id;
@@ -244,5 +241,22 @@ public class DataBaseHelper extends SQLiteOpenHelper {
             }
         }
         return result;
+    }
+
+    public int renameOrderItem(String oldName, String newName, Integer unitPriceFilter) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(ITEM_NAME, newName);
+
+        String whereClause = ITEM_NAME + " = ?";
+        String[] whereArgs;
+        if (unitPriceFilter != null) {
+            whereClause += " AND " + ITEM_PRICE + " = ?";
+            whereArgs = new String[]{oldName, String.valueOf(unitPriceFilter)};
+        } else {
+            whereArgs = new String[]{oldName};
+        }
+
+        return db.update(TABLE_ORDER_ITEMS, cv, whereClause, whereArgs);
     }
 }

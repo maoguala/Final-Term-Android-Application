@@ -150,7 +150,7 @@ public class CustomerHomeActivity extends AppCompatActivity {
         rows.add(MenuSpecRow.dish("蒸物", "刈包", 55, R.drawable.guabao));
 
         rows.add(MenuSpecRow.header("蛋餅"));
-        rows.add(MenuSpecRow.dish("蛋餅", "原味", 30, R.drawable.egg_pancake_oringinal));
+        rows.add(MenuSpecRow.dish("蛋餅", "原味蛋餅", 30, R.drawable.egg_pancake_oringinal));
         rows.add(MenuSpecRow.dish("蛋餅", "油條蛋餅", 35, R.drawable.fried_dough_stick_egg_cake));
         rows.add(MenuSpecRow.dish("蛋餅", "肉鬆蛋餅", 35, R.drawable.egg_pancake_pork_floss_pancake));
 
